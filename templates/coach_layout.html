@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Coach Occupancy Matrix - Light</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --navy: #14213D; --cream: #F4EDE0; --coral: #FF6B5B; }
+        body { background-color: var(--cream); color: var(--navy); font-family: 'Segoe UI', sans-serif; min-height: 100vh; }
+        .glass-card { background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); border: 1px solid rgba(20, 33, 61, 0.08); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,33,61,0.04); }
+        .seat-occupied { background: rgba(255, 107, 91, 0.1); border: 1px solid var(--coral); color: var(--navy); }
+        .seat-free { background: rgba(25, 135, 84, 0.1); border: 1px solid #198754; color: var(--navy); }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold" style="color: var(--navy);">Coach Matrix: {{ train.train_name }}</h3>
+            <p class="text-muted small m-0">Class Tier: <strong>{{ seat_type }}</strong></p>
+        </div>
+        <a href="/admin" class="btn btn-outline-dark btn-sm rounded-pill px-4 fw-semibold">Dashboard</a>
+    </div>
+
+    <div class="row row-cols-md-5 g-3">
+        {% for i in range(1, max_seats + 1) %}
+            {% set seat_key = i | string %}
+            <div class="col">
+                <div class="glass-card p-3 text-center {% if seat_key in booked_seats %}seat-occupied{% else %}seat-free{% endif %}">
+                    <h5 class="fw-bold mb-1" style="color: var(--navy);">Seat {{ i }}</h5>
+                    <small style="font-size: 0.75rem;">
+                        {% if seat_key in booked_seats %}
+                            <strong style="color: var(--navy);">{{ booked_seats[seat_key].passenger_name }}</strong><br><span class="badge bg-dark text-white mt-1">{{ booked_seats[seat_key].berth_type }}</span>
+                        {% else %}
+                            <span class="text-success fw-bold">Available</span>
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+</body>
+</html>
