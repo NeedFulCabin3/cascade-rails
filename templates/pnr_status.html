@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PNR Neural Enquiry - Light</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --navy: #14213D; --cream: #F4EDE0; --coral: #FF6B5B; }
+        body { background-color: var(--cream); color: var(--navy); font-family: 'Segoe UI', sans-serif; min-height: 100vh; }
+        .glass-card { background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); border: 1px solid rgba(20, 33, 61, 0.08); border-radius: 20px; box-shadow: 0 20px 40px rgba(0,33,61,0.06); }
+        .glass-input { background: rgba(20, 33, 61, 0.03) !important; border: 1px solid rgba(20, 33, 61, 0.12) !important; color: var(--navy) !important; border-radius: 12px; }
+        .btn-coral { background-color: var(--coral); border: none; color: #fff; font-weight: 600; border-radius: 12px; }
+        table { color: var(--navy) !important; }
+    </style>
+</head>
+<body>
+<div class="container py-5" style="max-width: 800px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold" style="color: var(--navy);">PNR Verification Portal</h3>
+        <a href="/" class="btn btn-outline-dark btn-sm rounded-pill px-4 fw-semibold">Home</a>
+    </div>
+
+    <div class="glass-card p-4 mb-4">
+        <form method="GET" action="/pnr-status" class="row g-3">
+            <div class="col-md-9">
+                <input type="text" name="pnr" class="form-control glass-input py-2" placeholder="Enter PNR String (e.g. PNR482910)" value="{{ pnr }}" required>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-coral w-100 py-2">Query PNR</button>
+            </div>
+        </form>
+    </div>
+
+    {% if pnr %}
+        {% if ticket_group %}
+        <div class="glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold m-0" style="color: var(--navy);">Itinerary Manifest (PNR: {{ pnr }})</h5>
+                <button class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-semibold" onclick="window.print()">Print Ticket</button>
+            </div>
+            <p class="text-muted small">Train: <strong>{{ ticket_group[0].train_name }} ({{ ticket_group[0].train_no }})</strong> | Route: {{ ticket_group[0].source }} ➔ {{ ticket_group[0].destination }}</p>
+            <hr class="border-secondary opacity-25">
+            <div class="table-responsive">
+                <table class="table table-borderless align-middle">
+                    <thead>
+                        <tr class="text-muted small uppercase">
+                            <th>Passenger</th><th>Age</th><th>Class</th><th>Status</th><th>Seat/Berth</th><th>Fare</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in ticket_group %}
+                        <tr>
+                            <td><strong style="color: var(--navy);">{{ t.passenger_name }}</strong></td>
+                            <td>{{ t.age }}</td>
+                            <td>{{ t.seat_type }}</td>
+                            <td><span class="badge bg-success bg-opacity-10 text-success border border-success">{{ t.status }}</span></td>
+                            <td>{{ t.seat_number }} / {{ t.berth_type }}</td>
+                            <td>₹{{ t.fare }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-danger glass-card text-danger border-0">No records found matching PNR: <strong>{{ pnr }}</strong></div>
+        {% endif %}
+    {% endif %}
+</div>
+</body>
+</html>
