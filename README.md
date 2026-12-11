@@ -45,10 +45,10 @@ Booking a train ticket with split status tiers (`CONFIRMED`, `RAC`, `WL`), share
    RAILWAY_DB_PATH=railway.db
    ```
 4. **Initialize & Run the App:**
-  ```bash
-  python database.py
-  python app.py
-  ```
+     ```bash
+     python database.py
+     python app.py
+     ```
 
 Open http://localhost:5000 in your browser (or forward port 5000 in Codespaces).
 
