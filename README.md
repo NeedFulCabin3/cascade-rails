@@ -41,8 +41,8 @@ Booking a train ticket with split status tiers (`CONFIRMED`, `RAC`, `WL`), share
    ```
 3. **Environment Configuration (.env):** The current code sets app.secret_key = "railway_secret_key" and DB_NAME = "railway.db" directly in code. If you externalize them later, create a .env file locally (keep it out of git) with variables like:
    ```bash
-  FLASK_SECRET_KEY=change-me-in-dev
-  RAILWAY_DB_PATH=railway.db
+   FLASK_SECRET_KEY=change-me-in-dev
+   RAILWAY_DB_PATH=railway.db
    ```
 4. **Initialize & Run the App:**
   ```bash
