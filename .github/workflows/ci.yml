@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  verify-python-code:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Flask
+        run: pip install flask
+
+      - name: Compile check Python modules
+        run: python -m py_compile app.py database.py
+
+      - name: Initialize SQLite schema in a temporary directory
+        run: |
+          python -c '
+          import tempfile, pathlib, database
+          with tempfile.TemporaryDirectory() as tmp:
+              database.DB_NAME = str(pathlib.Path(tmp) / "test_railway.db")
+              database.init_db()
+              conn = database.get_db()
+              tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type=\"table\"")}
+              assert {"trains", "bookings"}.issubset(tables)
+              conn.close()
+          '
