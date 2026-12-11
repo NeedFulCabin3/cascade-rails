@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Command Core - Light Futuristic</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --navy: #14213D; --cream: #F4EDE0; --coral: #FF6B5B; }
+        body {
+            background-color: var(--cream);
+            color: var(--navy);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(255, 107, 91, 0.1) 0%, transparent 40%),
+                repeating-linear-gradient(90deg, rgba(20, 33, 61, 0.015) 0px, rgba(20, 33, 61, 0.015) 1px, transparent 1px, transparent 40px);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(20, 33, 61, 0.08);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(20,33,61,0.06);
+        }
+        .glass-input {
+            background: rgba(20, 33, 61, 0.03) !important;
+            border: 1px solid rgba(20, 33, 61, 0.12) !important;
+            color: var(--navy) !important;
+            border-radius: 10px;
+        }
+        .glass-input:focus { border-color: var(--coral) !important; box-shadow: none; background: #fff !important; }
+        .btn-coral { background-color: var(--coral); border: none; color: #fff; font-weight: 600; border-radius: 10px; }
+        table { color: var(--navy) !important; }
+    </style>
+</head>
+<body>
+<div class="container-fluid py-4 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h5 class="text-uppercase small text-muted m-0 fw-bold">Command Interface</h5>
+            <h2 class="fw-bold m-0" style="color: var(--navy);">Admin Control Core</h2>
+        </div>
+        <div class="d-flex gap-3 align-items-center">
+            <div class="glass-card px-4 py-2 text-end">
+                <small class="text-muted d-block uppercase fw-bold" style="font-size: 0.7rem;">Gross Revenue</small>
+                <h4 class="text-success fw-bold m-0">₹{{ total_revenue }}</h4>
+            </div>
+            <a href="/" class="btn btn-outline-dark rounded-pill px-4 fw-semibold">Passenger Portal</a>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-light glass-card border-start border-4 border-coral text-dark mb-4 shadow-sm">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="row g-4">
+        <!-- Add Train Form -->
+        <div class="col-lg-4">
+            <div class="glass-card p-4">
+                <h5 class="fw-bold mb-3" style="color: var(--navy);">Deploy New Train</h5>
+                <form method="POST" action="/admin/add_train">
+                    <div class="mb-2"><input type="text" name="train_no" class="form-control glass-input" placeholder="Train No (e.g. 12626)" required></div>
+                    <div class="mb-2"><input type="text" name="train_name" class="form-control glass-input" placeholder="Train Name" required></div>
+                    <div class="mb-2"><input type="text" name="source" class="form-control glass-input" placeholder="Source Station" required></div>
+                    <div class="mb-2"><input type="text" name="destination" class="form-control glass-input" placeholder="Destination Station" required></div>
+
+                    <hr class="border-secondary opacity-25 my-3">
+                    <small class="text-muted d-block mb-2 fw-semibold">Class Limits & Pricing (Conf / RAC / WL / ₹)</small>
+                    
+                    {% for code, label in [('sl','Sleeper'), ('ac1','AC1'), ('ac2','AC2'), ('ac3','AC3'), ('cc','Chair Car')] %}
+                    <div class="row g-1 mb-2 align-items-center">
+                        <div class="col-3"><small class="fw-bold" style="color: var(--navy);">{{ label }}</small></div>
+                        <div class="col-3"><input type="number" name="{{code}}_conf" class="form-control form-control-sm glass-input" placeholder="CONF" value="10" required></div>
+                        <div class="col-2"><input type="number" name="{{code}}_rac" class="form-control form-control-sm glass-input" placeholder="RAC" value="2" required></div>
+                        <div class="col-2"><input type="number" name="{{code}}_wl" class="form-control form-control-sm glass-input" placeholder="WL" value="2" required></div>
+                        <div class="col-2"><input type="number" step="50" name="{{code}}_fare" class="form-control form-control-sm glass-input" placeholder="₹" value="500" required></div>
+                    </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-coral w-100 mt-3 py-2">Initialize Train Matrix</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Master View & Chart Prep -->
+        <div class="col-lg-8">
+            <div class="glass-card p-4 mb-4">
+                <h5 class="fw-bold mb-3" style="color: var(--navy);">Active Fleet & Chart Control</h5>
+                <div class="table-responsive">
+                    <table class="table table-borderless align-middle">
+                        <thead>
+                            <tr class="text-muted small uppercase">
+                                <th>Train No</th><th>Name</th><th>Route</th><th>Chart Status</th><th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in trains %}
+                            <tr>
+                                <td><strong style="color: var(--navy);">{{ t.train_no }}</strong></td>
+                                <td>{{ t.train_name }}</td>
+                                <td>{{ t.source }} ➔ {{ t.destination }}</td>
+                                <td>
+                                    {% if t.chart_prepared == 1 %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger">Closed</span>
+                                    {% else %}
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success">Open</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if t.chart_prepared == 0 %}
+                                    <a href="/admin/prepare_chart/{{ t.train_no }}" class="btn btn-sm btn-outline-warning text-dark border-warning rounded-pill px-3 fw-semibold" onclick="return confirm('Prepare chart?')">Prepare Chart</a>
+                                    {% else %}
+                                    <a href="/coach-layout/{{ t.train_no }}/SL" class="btn btn-sm btn-outline-dark rounded-pill px-3">Matrix View</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="glass-card p-4">
+                <h5 class="fw-bold mb-3" style="color: var(--navy);">Master Manifest Log</h5>
+                <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                    <table class="table table-borderless align-middle table-sm">
+                        <thead>
+                            <tr class="text-muted small uppercase">
+                                <th>PNR</th><th>Passenger</th><th>Train</th><th>Class</th><th>Status</th><th>Seat/Berth</th><th>Fare</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in bookings %}
+                            <tr>
+                                <td><strong style="color: var(--navy);">{{ b.pnr }}</strong></td>
+                                <td>{{ b.passenger_name }} ({{ b.age }})</td>
+                                <td>{{ b.train_no }}</td>
+                                <td>{{ b.seat_type }}</td>
+                                <td><span class="badge bg-success bg-opacity-10 text-success border border-success">{{ b.status }}</span></td>
+                                <td>{{ b.seat_number }} / {{ b.berth_type }}</td>
+                                <td>₹{{ b.fare }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
