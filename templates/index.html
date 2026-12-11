@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRCTC Neural - Light Futuristic Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #14213D;
+            --cream: #F4EDE0;
+            --coral: #FF6B5B;
+        }
+        body {
+            background-color: var(--cream);
+            color: var(--navy);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-image: 
+                radial-gradient(circle at 80% 20%, rgba(255, 107, 91, 0.12) 0%, transparent 40%),
+                repeating-linear-gradient(90deg, rgba(20, 33, 61, 0.015) 0px, rgba(20, 33, 61, 0.015) 1px, transparent 1px, transparent 40px);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(20, 33, 61, 0.08);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px -10px rgba(20, 33, 61, 0.08);
+        }
+        .glass-input {
+            background: rgba(20, 33, 61, 0.03) !important;
+            border: 1px solid rgba(20, 33, 61, 0.12) !important;
+            color: var(--navy) !important;
+            border-radius: 12px;
+        }
+        .glass-input:focus {
+            border-color: var(--coral) !important;
+            box-shadow: 0 0 15px rgba(255, 107, 91, 0.2) !important;
+            background-color: #ffffff !important;
+        }
+        .glass-input::placeholder {
+            color: rgba(20, 33, 61, 0.4);
+        }
+        .btn-coral {
+            background-color: var(--coral);
+            border: none;
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(255, 107, 91, 0.4);
+            transition: all 0.3s ease;
+        }
+        .btn-coral:hover {
+            background-color: #e05546;
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px rgba(255, 107, 91, 0.6);
+            color: #fff;
+        }
+        .nav-pill-custom {
+            background: rgba(20, 33, 61, 0.05);
+            border: 1px solid rgba(20, 33, 61, 0.1);
+            border-radius: 30px;
+            padding: 6px 20px;
+            color: var(--navy);
+            text-decoration: none;
+            transition: 0.2s;
+            font-weight: 600;
+        }
+        .nav-pill-custom:hover {
+            border-color: var(--coral);
+            color: var(--coral);
+        }
+        table { color: var(--navy) !important; }
+    </style>
+    <script>
+        function addPassengerRow() {
+            const container = document.getElementById('passenger-rows');
+            const row = document.createElement('div');
+            row.className = 'row g-2 mb-2';
+            row.innerHTML = `
+                <div class="col-md-7"><input type="text" name="passenger_name[]" class="form-control glass-input py-2" placeholder="Passenger Name" required></div>
+                <div class="col-md-4"><input type="number" name="passenger_age[]" class="form-control glass-input py-2" placeholder="Age" required></div>
+                <div class="col-md-1"><button type="button" class="btn btn-outline-danger w-100 h-100 rounded-3" onclick="this.parentElement.parentElement.remove()">✕</button></div>
+            `;
+            container.appendChild(row);
+        }
+    </script>
+</head>
+<body>
+<div class="container py-5">
+    <!-- Futuristic Navbar Header -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h5 class="text-uppercase tracking-widest text-muted m-0 small fw-bold">IRCTC Neural Grid</h5>
+            <h2 class="fw-bold m-0" style="color: var(--navy);">Transit Control</h2>
+        </div>
+        <div class="d-flex gap-3">
+            <a href="/pnr-status" class="nav-pill-custom">PNR Enquiry</a>
+            <a href="/admin" class="nav-pill-custom" style="background: var(--coral); border: none; color: #fff;">Admin Core</a>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-light glass-card border-start border-4 border-coral text-dark mb-4 shadow-sm">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="row g-4">
+        <!-- Left Hero Text / Identity Card -->
+        <div class="col-lg-5">
+            <div class="glass-card p-4 mb-4">
+                <h3 class="fw-bold mb-3" style="color: var(--navy);">Journeys that feel like a destination.</h3>
+                <p class="text-muted small mb-4">Enter your passenger identity credentials below to seamlessly access, manage, or book group tickets instantly.</p>
+                
+                <form method="GET" action="/" class="row g-3">
+                    <div class="col-12">
+                        <input type="text" name="name" class="form-control glass-input" placeholder="Primary Passenger Name" value="{{ name }}" required>
+                    </div>
+                    <div class="col-12">
+                        <input type="number" name="age" class="form-control glass-input" placeholder="Passenger Age" value="{{ age }}" required>
+                    </div>
+                    <div class="col-12 mt-3">
+                        <button type="submit" class="btn btn-coral w-100 py-2">Initialize Profile</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Portal Hub -->
+        <div class="col-lg-7">
+            {% if name and age %}
+            <!-- Active Bookings -->
+            <div class="glass-card p-4 mb-4">
+                <h5 class="fw-bold mb-3" style="color: var(--navy);">Active Credentials for {{ name }}</h5>
+                {% if user_bookings %}
+                    <div class="table-responsive">
+                        <table class="table table-borderless align-middle small">
+                            <thead>
+                                <tr class="text-muted text-uppercase">
+                                    <th>PNR</th><th>Train</th><th>Class</th><th>Status</th><th>Seat/Berth</th><th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for b in user_bookings %}
+                                <tr>
+                                    <td><strong style="color: var(--navy);">{{ b.pnr }}</strong></td>
+                                    <td>{{ b.train_name }}</td>
+                                    <td>{{ b.seat_type }}</td>
+                                    <td><span class="badge bg-success bg-opacity-10 text-success border border-success">{{ b.status }}</span></td>
+                                    <td>{{ b.seat_number }} / {{ b.berth_type }}</td>
+                                    <td>
+                                        {% if b.status != 'CANCELLED' %}
+                                        <a href="/cancel/{{ b.id }}" class="text-danger text-decoration-none small fw-semibold" onclick="return confirm('Cancel ticket?')">Abort</a>
+                                        {% else %}
+                                        <span class="text-muted">Closed</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted small m-0">No active itineraries found for this profile.</p>
+                {% endif %}
+            </div>
+
+            <!-- Group Booking Module -->
+            <div class="glass-card p-4">
+                <h5 class="fw-bold mb-3" style="color: var(--navy);">Book New Itinerary (Single PNR)</h5>
+                <form method="POST" action="/book">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted fw-semibold">Select Train</label>
+                            <select name="train_no" class="form-select glass-input" required>
+                                {% for train in trains %}
+                                <option value="{{ train.train_no }}" style="background: var(--cream); color: var(--navy);">{{ train.train_no }} - {{ train.train_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted fw-semibold">Class Tier</label>
+                            <select name="seat_type" class="form-select glass-input" required>
+                                <option value="SL" style="background: var(--cream); color: var(--navy);">Sleeper (SL)</option>
+                                <option value="AC1" style="background: var(--cream); color: var(--navy);">AC 1 Tier</option>
+                                <option value="AC2" style="background: var(--cream); color: var(--navy);">AC 2 Tier</option>
+                                <option value="AC3" style="background: var(--cream); color: var(--navy);">AC 3 Tier</option>
+                                <option value="CC" style="background: var(--cream); color: var(--navy);">Chair Car (CC)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label class="form-label small text-muted fw-semibold mb-2">Manifest Passengers</label>
+                    <div id="passenger-rows" class="mb-3">
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-7"><input type="text" name="passenger_name[]" class="form-control glass-input py-2" value="{{ name }}" required></div>
+                            <div class="col-md-4"><input type="number" name="passenger_age[]" class="form-control glass-input py-2" value="{{ age }}" required></div>
+                            <div class="col-md-1"><button type="button" class="btn btn-outline-secondary w-100 h-100 rounded-3" disabled>-</button></div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline-dark btn-sm rounded-pill px-3 mb-4" onclick="addPassengerRow()">+ Add Passenger</button>
+                    
+                    <button type="submit" class="btn btn-coral w-100 py-3">Dispatch Booking Sequence</button>
+                </form>
+            </div>
+            {% else %}
+            <div class="glass-card p-5 text-center">
+                <h4 class="fw-bold" style="color: var(--navy);">Awaiting Credentials</h4>
+                <p class="text-muted small m-0">Please initialize your passenger profile on the left panel to begin booking.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</body>
+</html>
